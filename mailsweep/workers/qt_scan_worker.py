@@ -145,6 +145,17 @@ class QtScanWorker(QObject):
                 except Exception as exc:
                     logger.error("Scan error for %s: %s", folder.name, exc)
                     self.error.emit(f"Error scanning {folder.name}: {exc}")
+                    # The failed reply may leave unread data on the connection,
+                    # which would corrupt the next folder's scan. Reconnect.
+                    try:
+                        client.shutdown()
+                    except Exception:
+                        pass
+                    try:
+                        client = connect(self._account)
+                    except IMAPConnectionError as conn_exc:
+                        self.error.emit(str(conn_exc))
+                        break
                     continue
 
                 # Update folder metadata
