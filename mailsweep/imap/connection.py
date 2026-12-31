@@ -1,6 +1,7 @@
 """IMAP connection factory — password auth and OAuth2."""
 from __future__ import annotations
 
+import imaplib
 import logging
 from typing import TYPE_CHECKING
 
@@ -13,6 +14,10 @@ if TYPE_CHECKING:
     pass
 
 logger = logging.getLogger(__name__)
+
+# Gmail returns every SEARCH UID on one line. imaplib's default limit of
+# 1,000,000 bytes rejects folders with more than about 143,000 messages.
+imaplib._MAXLINE = 20_000_000
 
 
 class IMAPConnectionError(Exception):
